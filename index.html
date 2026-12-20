@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Official YouTube Playables SDK v1: MUST be the very first script in <head>; never overwrite window.ytgame -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Chroma Pour</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27bg%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%231d1547%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%2309071a%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27url(%23bg)%27%2F%3E%3Cpath%20d%3D%27M24%2015h16v28a8%208%200%200%201-16%200z%27%20fill%3D%27%23101536%27%2F%3E%3Cpath%20d%27M24%2037h16v6a8%208%200%200%201-16%200z%27%20fill%3D%27%2300d8f5%27%2F%3E%3Crect%20x%3D%2724%27%20y%3D%2729%27%20width%3D%2716%27%20height%3D%278%27%20fill%3D%27%23ff486c%27%2F%3E%3Crect%20x%3D%2724%27%20y%3D%2721%27%20width%3D%2716%27%20height%3D%278%27%20fill%3D%27%23ffc533%27%2F%3E%3Cpath%20d%3D%27M24%2014h16v29a8%208%200%200%201-16%200z%27%20fill%3D%27none%27%20stroke%3D%27%23d5f0ff%27%20stroke-width%3D%272.5%27%2F%3E%3Cellipse%20cx%3D%2732%27%20cy%3D%2714%27%20rx%3D%2710.5%27%20ry%3D%272.5%27%20fill%3D%27none%27%20stroke%3D%27%23ffe58a%27%20stroke-width%3D%272.2%27%2F%3E%3C%2Fsvg%3E"
+    />
+  </head>
+  <body>
+    <div id="app" data-layout="landscape">
+      <canvas id="game-canvas" aria-label="Chroma Pour alchemy puzzle board"></canvas>
+
+      <!-- Unified Responsive Top HUD (single source of truth across Desktop 1280x720 and Mobile 390x844) -->
+      <header id="hud-top" class="hud-top" aria-label="Game status and controls">
+        <div class="hud-brand-group">
+          <div class="brand-badge">
+            <span class="brand-orb" aria-hidden="true"></span>
+            <span class="brand-name">CHROMA POUR</span>
+          </div>
+          <div class="level-chip" aria-live="polite">
+            <span class="chip-label">LVL</span>
+            <strong id="hud-level" data-testid="level-value">1</strong>
+          </div>
+        </div>
+
+        <div class="hud-stats-group">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <strong class="stat-value" id="hud-score" data-testid="score">0</strong>
+          </div>
+          <div class="stat-pill stat-pill--best">
+            <span class="stat-label">BEST</span>
+            <strong class="stat-value stat-value--gold" id="hud-best" data-testid="best-score">0</strong>
+          </div>
+          <div class="stat-pill stat-pill--moves">
+            <span class="stat-label">MOVES</span>
+            <strong class="stat-value" id="hud-moves">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-controls-group">
+          <span class="status-badge" id="hud-audio-status" data-testid="audio-status">SFX ON</span>
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="btn-bgm"
+            data-testid="bgm-btn"
+            aria-label="Toggle ambient music"
+          >
+            BGM OFF
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn ctrl-btn--icon"
+            id="btn-pause"
+            data-testid="pause-btn"
+            aria-label="Pause game"
+          >
+            ❚❚
+          </button>
+        </div>
+      </header>
+
+      <!-- Non-blocking Floating Banner for Streaks / Level Clear / Boosters -->
+      <div id="hud-banner" class="hud-banner" aria-live="polite"></div>
+
+      <!-- Unified Responsive Bottom Booster Dock -->
+      <footer id="hud-bottom" class="hud-bottom" aria-label="Alchemy boosters">
+        <div class="booster-dock">
+          <button
+            type="button"
+            class="booster-btn"
+            id="btn-undo"
+            data-testid="undo-btn"
+            aria-label="Undo last pour"
+          >
+            <svg class="booster-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.5 6.5L3.5 10.2L7.5 13.9" />
+              <path d="M4.2 10.2H12.2C14.8 10.2 16.5 11.8 16.5 14C16.5 15.2 15.8 16.2 14.5 16.8" />
+            </svg>
+            <span class="booster-label">Undo</span>
+            <span class="booster-charge" id="charge-undo">5</span>
+          </button>
+
+          <button
+            type="button"
+            class="booster-btn booster-btn--accent"
+            id="btn-add-tube"
+            data-testid="add-tube-btn"
+            aria-label="Add temporary empty vial"
+          >
+            <svg class="booster-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 3.5H13" />
+              <path d="M7.8 3.5V13.8C7.8 15.2 8.8 16.5 10 16.5C11.2 16.5 12.2 15.2 12.2 13.8V3.5" />
+              <path d="M15.2 7.5V11.5M13.2 9.5H17.2" />
+            </svg>
+            <span class="booster-label">+Tube</span>
+            <span class="booster-charge" id="charge-add-tube">1</span>
+          </button>
+
+          <button
+            type="button"
+            class="booster-btn"
+            id="btn-restart"
+            data-testid="restart-btn"
+            aria-label="Restart current level"
+          >
+            <svg class="booster-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15.8 7.5A6.2 6.2 0 1 0 16.2 12.4" />
+              <path d="M16.2 3.8V7.8H12.2" />
+            </svg>
+            <span class="booster-label">Restart</span>
+            <span class="booster-charge" id="charge-restart">3</span>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Translucent Title Overlay over Live Animated Alchemy Lab Backdrop -->
+      <section id="overlay-title" class="modal-backdrop is-open" data-testid="title-overlay">
+        <div class="modal-card modal-card--title">
+          <div class="title-emblem" aria-hidden="true">
+            <span class="emblem-vial">
+              <span class="emblem-layer emblem-layer--gold"></span>
+              <span class="emblem-layer emblem-layer--coral"></span>
+              <span class="emblem-layer emblem-layer--cyan"></span>
+            </span>
+          </div>
+          <div class="modal-kicker">LUMINOUS OBSIDIAN ALCHEMY</div>
+          <h1 class="modal-title">CHROMA <span>POUR</span></h1>
+          <p class="modal-desc">
+            Sort luminous jewel elixirs until every crystal vial gleams with a single pure color.
+            Seal vials with golden corks to chain high-score streaks!
+          </p>
+          <div class="title-best-pill">
+            <span>BEST SCORE</span>
+            <strong id="title-best-value">0</strong>
+          </div>
+          <button type="button" id="btn-play" class="cta-btn" data-testid="play-btn">
+            PLAY
+          </button>
+          <div class="modal-foot-hint">Tap two vials to pour &middot; Press Space or Enter to begin</div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay (user pause OR host pause via YouTube Playables SDK) -->
+      <section id="overlay-pause" class="modal-backdrop" data-testid="pause-overlay">
+        <div class="modal-card">
+          <div class="modal-kicker" id="pause-kicker">PAUSED</div>
+          <h2 class="modal-title" id="pause-title">ALCHEMY <span>PAUSED</span></h2>
+          <p class="modal-desc" id="pause-subtext">Elixirs suspended in stillness.</p>
+          <div class="modal-actions" id="pause-actions">
+            <button type="button" id="btn-resume" class="cta-btn" data-testid="resume-btn">
+              RESUME
+            </button>
+            <button type="button" id="btn-replay" class="secondary-btn" data-testid="replay-btn">
+              RESTART RUN
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
